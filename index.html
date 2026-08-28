@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create a machine</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #eef1f4;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #6b7684;
+      --border: #d6dce3;
+      --field-bg: #ffffff;
+      --primary: #3a6ea5;
+      --primary-hover: #31597f;
+      --on-primary: #ffffff;
+      --secondary-bg: #e5e9ee;
+      --secondary-text: #3a4450;
+      --ok-bg: #e4f2ea;
+      --ok-fg: #256b45;
+      --warn-bg: #fbf1dd;
+      --warn-fg: #8a6100;
+      --err-bg: #f8e6e5;
+      --err-fg: #a8322d;
+      --info-bg: #e6eef7;
+      --info-fg: #2c5c8a;
+      --code-bg: #eef1f4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16181d;
+        --card: #1e2127;
+        --text: #e2e5ea;
+        --muted: #9aa4b2;
+        --border: #2e333c;
+        --field-bg: #262a31;
+        --primary: #5b8fc9;
+        --primary-hover: #6f9fd4;
+        --on-primary: #0e1116;
+        --secondary-bg: #2b3038;
+        --secondary-text: #d3d8df;
+        --ok-bg: #1c2f26;
+        --ok-fg: #7fcea8;
+        --warn-bg: #332a18;
+        --warn-fg: #e6b866;
+        --err-bg: #38211f;
+        --err-fg: #e79a95;
+        --info-bg: #1c2a38;
+        --info-fg: #8fb8e0;
+        --code-bg: #262a31;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 2rem 1rem;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 0 0 .35rem;
+      font-size: .9rem;
+    }
+
+    .hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    input[type=text],
+    input[type=email],
+    select {
+      width: 100%;
+      padding: .55rem .65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .95rem;
+      margin-bottom: .9rem;
+      background: var(--field-bg);
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .row {
+      display: flex;
+      gap: .6rem;
+      align-items: flex-start;
+    }
+
+    .row>* {
+      margin-bottom: 0;
+    }
+
+    button {
+      padding: .55rem 1rem;
+      border: 0;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button.secondary,
+    button.pw-toggle {
+      background: var(--secondary-bg);
+      color: var(--secondary-text);
+    }
+
+    button.secondary:hover:not(:disabled),
+    button.pw-toggle:hover:not(:disabled) {
+      background: var(--border);
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .badges {
+      margin: -.4rem 0 .9rem;
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: .78rem;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      background: var(--secondary-bg);
+      color: var(--secondary-text);
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    .badge.no {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+    }
+
+    .note {
+      margin: -.4rem 0 .9rem;
+      font-size: .88rem;
+      padding: .6rem .75rem;
+      border-radius: 8px;
+    }
+
+    .note.ok {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    .note.warn {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+    }
+
+    .note.err {
+      background: var(--err-bg);
+      color: var(--err-fg);
+    }
+
+    .note.info {
+      background: var(--info-bg);
+      color: var(--info-fg);
+    }
+
+    .note a {
+      color: inherit;
+      font-weight: 600;
+    }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      font-weight: 400;
+      margin-bottom: .9rem;
+    }
+
+    .inline input {
+      width: auto;
+      margin: 0;
+    }
+
+    .pw-wrap {
+      position: relative;
+      margin-bottom: .9rem;
+    }
+
+    .pw-wrap input {
+      margin-bottom: 0;
+      padding-right: 4.25rem;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: .3rem;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: .32rem 0;
+      width: 3.4rem;
+      text-align: center;
+      font-size: .82rem;
+      font-weight: 600;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .6rem .8rem;
+      margin: 0 0 .9rem;
+    }
+
+    legend {
+      color: var(--muted);
+      font-size: .82rem;
+      padding: 0 .3rem;
+    }
+
+    .log {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: .8rem;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: .82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: .6rem;
+    }
+
+    .result-ok {
+      border-left: 4px solid var(--ok-fg);
+    }
+
+    .result-err {
+      border-left: 4px solid var(--err-fg);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: .1rem .3rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>Create a machine</h1>
+
+    <div id="banner" class="note warn" style="display:none"></div>
+
+    <div class="card">
+      <label for="filter">Quick filter <span class="hint">(by name, id or serial)</span></label>
+      <input type="text" id="filter" placeholder="type to filter the list below" />
+
+      <label for="source">Source machine <span class="hint">(required)</span></label>
+      <select id="source">
+        <option value="">loading...</option>
+      </select>
+      <div class="badges" id="sourceBadges"></div>
+    </div>
+
+    <div class="card">
+      <label for="newName">New machine name <span class="hint">(required)</span></label>
+      <input type="text" id="newName" placeholder="e.g. WTC" />
+
+      <label for="newDocId">Custom doc id <span class="hint">(leave empty to auto-generate)</span></label>
+      <input type="text" id="newDocId" placeholder="leave empty to auto-generate" />
+
+      <div class="inline">
+        <input type="checkbox" id="resetArtists" />
+        <label for="resetArtists" style="margin:0;font-weight:400">Reset the tattoo artist list (new machine starts with
+          no artists)</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Create user <span class="hint">(makes the Firebase Auth account and the users document, so the email is
+          linkable below)</span></label>
+
+      <label for="cuEmail">Email</label>
+      <input type="email" id="cuEmail" placeholder="artist@example.com" />
+
+      <label for="cuPassword">Password <span class="hint">(at least 6 characters)</span></label>
+      <div class="pw-wrap">
+        <input type="password" id="cuPassword" placeholder="password" autocomplete="new-password" />
+        <button type="button" class="pw-toggle" id="cuPwToggle" aria-label="Show password">show</button>
+      </div>
+
+      <label for="cuName">Display name <span class="hint">(optional, defaults to the email)</span></label>
+      <input type="text" id="cuName" placeholder="" />
+
+      <label for="cuOrg">Organisation <span class="hint">(required, so the user can sign in to
+          admin.ohmy.ink)</span></label>
+      <select id="cuOrg">
+        <option value="">loading...</option>
+      </select>
+
+      <button type="button" class="secondary" id="createUserBtn">Create user</button>
+      <div id="createUserResult"></div>
+    </div>
+
+    <div class="card">
+      <label for="email">Link machine to a user by email <span class="hint">(optional)</span></label>
+      <div class="row">
+        <input type="email" id="email" placeholder="artist@example.com" />
+        <button type="button" class="secondary" id="checkBtn">Check</button>
+      </div>
+      <div id="userCheck"></div>
+      <fieldset id="linkModeBox" style="display:none">
+        <legend>This user already has machineRefs</legend>
+        <div class="inline"><input type="radio" name="linkMode" value="replace" id="lm-replace" checked />
+          <label for="lm-replace" style="margin:0;font-weight:400">Replace with the new machine (recommended)</label>
+        </div>
+        <div class="inline" style="margin-bottom:0"><input type="radio" name="linkMode" value="append" id="lm-append" />
+          <label for="lm-append" style="margin:0;font-weight:400">Append: keep existing, add the new one</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="card">
+      <label for="org">Organisation</label>
+      <div class="muted" id="orgNote" style="margin-bottom:.5rem"></div>
+      <select id="org">
+        <option value="">loading...</option>
+      </select>
+      <div class="inline" id="forceOrgBox" style="display:none">
+        <input type="checkbox" id="forceOrg" />
+        <label for="forceOrg" style="margin:0;font-weight:400">Write organisationRef on the machine anyway (override,
+          even though it has a studio)</label>
+      </div>
+    </div>
+
+    <button type="button" id="createBtn" disabled>Create machine</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let MACHINES = [];
+    let ADMIN_SIGNIN_URL = "";
+
+    async function api(path, opts) {
+      try {
+        const res = await fetch(path, opts);
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+      } catch (e) {
+        return { ok: false, status: 0, data: { error: "Cannot reach the server: " + e.message } };
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function currentSource() {
+      return MACHINES.find((m) => m.id === $("source").value) || null;
+    }
+
+    function renderMachineOptions() {
+      const q = $("filter").value.trim().toLowerCase();
+      const kept = $("source").value;
+      const list = MACHINES.filter((m) =>
+        !q ||
+        m.name.toLowerCase().includes(q) ||
+        m.id.toLowerCase().includes(q) ||
+        (m.serialNumber || "").toLowerCase().includes(q)
+      );
+      $("source").innerHTML =
+        '<option value="">Select a source machine</option>' +
+        list
+          .map(
+            (m) =>
+              `<option value="${m.id}">${escapeHtml(m.name)} / ${m.id}${m.status ? " / " + m.status : ""}</option>`
+          )
+          .join("");
+      if (kept && list.some((m) => m.id === kept)) $("source").value = kept;
+      onSourceChange();
+    }
+
+    function onSourceChange() {
+      const m = currentSource();
+      const badges = $("sourceBadges");
+      const orgNote = $("orgNote");
+      const orgSel = $("org");
+      const forceBox = $("forceOrgBox");
+      if (!m) {
+        badges.innerHTML = "";
+        orgNote.textContent = "";
+        orgSel.disabled = false;
+        forceBox.style.display = "none";
+        updateCreateEnabled();
+        return;
+      }
+      badges.innerHTML =
+        (m.hasStudio
+          ? '<span class="badge ok">Has studio</span>'
+          : '<span class="badge no">No studio</span>') +
+        (m.hasOrg ? '<span class="badge ok">Has organisationRef</span>' : "");
+
+      if (m.hasStudio) {
+        orgNote.textContent = "Source machine has a studio, so it inherits the organisation. No selection needed.";
+        orgSel.disabled = !$("forceOrg").checked;
+        forceBox.style.display = "flex";
+      } else {
+        orgNote.textContent = "Source machine has no studio, so an organisation is required.";
+        orgSel.disabled = false;
+        forceBox.style.display = "none";
+      }
+      updateCreateEnabled();
+    }
+
+    function updateCreateEnabled() {
+      const m = currentSource();
+      const nameOk = $("newName").value.trim().length > 0;
+      let orgOk = true;
+      if (m && !m.hasStudio) orgOk = $("org").value.length > 0;
+      $("createBtn").disabled = !(m && nameOk && orgOk);
+    }
+
+    async function loadLists() {
+      if (location.protocol === "file:") {
+        $("banner").style.display = "block";
+        $("banner").textContent =
+          "You opened this file directly (file://). Run `node server.js` and open http://localhost:4000 instead.";
+        $("source").innerHTML = '<option value="">not connected to server</option>';
+        $("org").innerHTML = '<option value="">not connected to server</option>';
+        $("cuOrg").innerHTML = '<option value="">not connected to server</option>';
+        return;
+      }
+
+      const cfg = await api("/api/config");
+      if (cfg.ok) ADMIN_SIGNIN_URL = cfg.data.adminSignInUrl || "";
+
+      const [mRes, oRes] = await Promise.all([api("/api/machines"), api("/api/organisations")]);
+      if (mRes.ok) {
+        $("banner").style.display = "none";
+        MACHINES = mRes.data.machines || [];
+        renderMachineOptions();
+      } else {
+        $("banner").style.display = "block";
+        $("banner").textContent =
+          "Could not load the machine list. " + (mRes.data.error || "") +
+          " Check that the server (node server.js) is still running.";
+        $("source").innerHTML = '<option value="">failed to load machines</option>';
+      }
+      if (oRes.ok) {
+        const orgs = oRes.data.organisations || [];
+        const opts =
+          '<option value="">Select an organisation</option>' +
+          orgs.map((o) => `<option value="${o.id}">${escapeHtml(o.name)} / ${o.id}</option>`).join("");
+        $("org").innerHTML = opts;
+        $("cuOrg").innerHTML = opts;
+      } else {
+        $("org").innerHTML = '<option value="">failed to load organisations</option>';
+        $("cuOrg").innerHTML = '<option value="">failed to load organisations</option>';
+      }
+    }
+
+    async function checkUser() {
+      const email = $("email").value.trim();
+      const box = $("userCheck");
+      const linkBox = $("linkModeBox");
+      linkBox.style.display = "none";
+      if (!email) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = '<div class="note info">Checking...</div>';
+      const { ok, data } = await api("/api/user?email=" + encodeURIComponent(email));
+      if (!ok) {
+        box.innerHTML = '<div class="note err">Failed to check user. ' + escapeHtml(data.error || "") + "</div>";
+        return;
+      }
+      if (!data.found) {
+        const link = ADMIN_SIGNIN_URL
+          ? ` Alternatively, have the person sign in once at <a href="${escapeHtml(ADMIN_SIGNIN_URL)}" target="_blank" rel="noopener">${escapeHtml(ADMIN_SIGNIN_URL)}</a>.`
+          : "";
+        box.innerHTML =
+          '<div class="note warn">No user record for this email yet. Use the Create user section above to make it, ' +
+          "then click Check again." + link +
+          " You can also create the machine now and use Link to user afterwards.</div>";
+        return;
+      }
+      const extra = data.machineRefCount
+        ? ` Currently has ${data.machineRefCount} machineRef: [${escapeHtml(data.machineRefIds.join(", "))}].`
+        : " No machineRefs yet.";
+      box.innerHTML =
+        '<div class="note ok">User found: ' +
+        escapeHtml(data.display_name || "(no name)") +
+        ` (uid ${escapeHtml(data.uid)}${data.userType ? ", " + escapeHtml(data.userType) : ""}).` +
+        extra +
+        " Will be linked when you create the machine.</div>";
+      linkBox.style.display = data.machineRefCount > 0 ? "block" : "none";
+    }
+
+    function linkMode() {
+      return document.querySelector('input[name="linkMode"]:checked')?.value || "replace";
+    }
+
+    async function createUser() {
+      const btn = $("createUserBtn");
+      const box = $("createUserResult");
+      const email = $("cuEmail").value.trim();
+      const password = $("cuPassword").value;
+      const displayName = $("cuName").value.trim();
+      const organisationId = $("cuOrg").value;
+
+      if (!email || password.length < 6) {
+        box.innerHTML = '<div class="note err">Enter an email and a password of at least 6 characters.</div>';
+        return;
+      }
+      if (!organisationId) {
+        box.innerHTML = '<div class="note err">Select an organisation so the user can sign in to admin.ohmy.ink.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      box.innerHTML = '<div class="note info">Creating user...</div>';
+
+      const { ok, data } = await api("/api/create-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, displayName: displayName || undefined, organisationId }),
+      });
+
+      btn.disabled = false;
+
+      if (ok && data.ok) {
+        const orgs = (data.organisationIds || []).join(", ") || "none";
+        if (data.alreadyExisted) {
+          box.innerHTML =
+            `<div class="note info">User already existed: ${escapeHtml(data.email)} (uid ${escapeHtml(data.uid)}). ` +
+            `Organisations: [${escapeHtml(orgs)}].</div>` +
+            `<div class="log">${escapeHtml((data.log || []).join("\n"))}</div>`;
+        } else {
+          box.innerHTML =
+            `<div class="note ok">User created: ${escapeHtml(data.email)} (uid ${escapeHtml(data.uid)}). ` +
+            `Organisations: [${escapeHtml(orgs)}].</div>` +
+            `<div class="log">${escapeHtml((data.log || []).join("\n"))}</div>`;
+        }
+        // hand off to the link section
+        $("email").value = data.email;
+        checkUser();
+      } else {
+        box.innerHTML =
+          `<div class="note err">${escapeHtml(data.error || "Failed to create user.")}</div>` +
+          (data.log && data.log.length ? `<div class="log">${escapeHtml(data.log.join("\n"))}</div>` : "");
+      }
+    }
+
+    async function createMachine() {
+      const m = currentSource();
+      const btn = $("createBtn");
+      const result = $("result");
+      btn.disabled = true;
+      result.innerHTML = '<div class="card"><div class="muted">Creating...</div></div>';
+
+      const email = $("email").value.trim();
+      const body = {
+        sourceId: m.id,
+        newName: $("newName").value.trim(),
+        newDocId: $("newDocId").value.trim() || undefined,
+        resetArtists: $("resetArtists").checked,
+        userEmail: email || undefined,
+        userLinkMode: linkMode(),
+        organisationId: $("org").value || undefined,
+        forceOrg: $("forceOrg").checked,
+      };
+
+      const { ok, data } = await api("/api/create-machine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      const log = (data.log || []).join("\n");
+
+      if (ok && data.ok) {
+        let linkSection;
+        if (data.userLinked) {
+          linkSection = '<div class="note ok">Linked to user.</div>';
+        } else if (data.userNotFound) {
+          linkSection =
+            `<div class="note warn" id="linkNote">Machine created but not linked: no user record for ` +
+            `<code>${escapeHtml(email)}</code> yet. Have the person sign in once to the ohmyink-admin app, then link here.</div>` +
+            `<fieldset>
+           <legend>Link to user</legend>
+           <div class="inline"><input type="radio" name="linkMode2" value="replace" id="lm2-replace" checked />
+             <label for="lm2-replace" style="margin:0;font-weight:400">Replace</label></div>
+           <div class="inline"><input type="radio" name="linkMode2" value="append" id="lm2-append" />
+             <label for="lm2-append" style="margin:0;font-weight:400">Append</label></div>
+           <button type="button" id="linkNowBtn">Link now</button>
+         </fieldset>`;
+        } else {
+          linkSection = '<div class="muted">Not linked to any user.</div>';
+        }
+
+        result.innerHTML =
+          `<div class="card result-ok">
+        <strong>Machine created</strong>
+        <p>New id: <code id="newId">${escapeHtml(data.newMachineId)}</code>
+          <button type="button" class="secondary" id="copyId" style="padding:.2rem .5rem;font-size:.8rem">copy</button></p>
+        ${linkSection}
+        <div class="log">${escapeHtml(log)}</div>
+      </div>`;
+
+        $("copyId").onclick = () => navigator.clipboard.writeText(data.newMachineId);
+
+        const linkNowBtn = $("linkNowBtn");
+        if (linkNowBtn) {
+          linkNowBtn.onclick = async () => {
+            linkNowBtn.disabled = true;
+            const mode = document.querySelector('input[name="linkMode2"]:checked')?.value || "replace";
+            const r = await api("/api/link-user", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ machineId: data.newMachineId, userEmail: email, userLinkMode: mode }),
+            });
+            const note = $("linkNote");
+            if (r.ok && r.data.ok) {
+              note.className = "note ok";
+              note.textContent = "Linked to user.";
+              linkNowBtn.closest("fieldset").remove();
+            } else {
+              note.className = "note err";
+              note.textContent = r.data.error || "Link failed.";
+              linkNowBtn.disabled = false;
+            }
+          };
+        }
+
+        loadLists();
+      } else {
+        result.innerHTML =
+          `<div class="card result-err">
+        <strong>Error:</strong> ${escapeHtml(data.error || "unknown")}
+        ${log ? `<div class="log">${escapeHtml(log)}</div>` : ""}
+      </div>`;
+      }
+      updateCreateEnabled();
+    }
+
+    $("filter").addEventListener("input", renderMachineOptions);
+    $("source").addEventListener("change", onSourceChange);
+    $("newName").addEventListener("input", updateCreateEnabled);
+    $("org").addEventListener("change", updateCreateEnabled);
+    $("forceOrg").addEventListener("change", onSourceChange);
+    $("cuPwToggle").addEventListener("click", () => {
+      const i = $("cuPassword");
+      const showing = i.type === "text";
+      i.type = showing ? "password" : "text";
+      $("cuPwToggle").textContent = showing ? "show" : "hide";
+      $("cuPwToggle").setAttribute("aria-label", showing ? "Show password" : "Hide password");
+    });
+    $("createUserBtn").addEventListener("click", createUser);
+    $("checkBtn").addEventListener("click", checkUser);
+    $("createBtn").addEventListener("click", createMachine);
+
+    loadLists();
+  </script>
+</body>
+
+</html>
